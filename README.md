@@ -24,7 +24,7 @@ Each bug is switched on with `EXPO_PUBLIC_BUGS` ([`config.ts`](src/config.ts)). 
 | `search-case` | Search is case-sensitive | the rule test, and typing in the search box |
 | `sold-out-bookable` | A sold-out event can still be opened | the rule test, and the list's disabled row |
 
-Checked locally before the first push: all 17 Jest tests pass, and each bug fails exactly its own tests.
+All 17 Jest tests pass, and with each bug switched on, exactly its own tests fail (checked locally, then in CI).
 
 ## Compared with the Flutter app
 
@@ -36,7 +36,15 @@ Checked locally before the first push: all 17 Jest tests pass, and each bug fail
 | On-device tests | `integration_test` and Maestro flows | Appium (UiAutomator2) with WebdriverIO |
 | Native project | Checked in | Generated in CI by `expo prebuild` (continuous native generation) |
 
-This repo's CI measures the release APK's size and its cold-start time on the emulator (Android's own `am start -W`), and reports both in the run summary.
+This repo's CI measures the release APK's size and its cold-start time on the emulator (Android's own `am start -W`), and reports both in the run summary. From the first passing run:
+
+| Measure | React Native release build |
+|---|---|
+| APK size | 21 MB (x86_64 only) |
+| Cold start, 3 launches | 691 ms, 659 ms, 589 ms |
+| Appium suite | 5 of 5 tests pass, in 10.9 s |
+
+The Flutter side of the comparison needs the same measurements from booking-mobile's CI, which doesn't record them yet.
 
 ## Run it
 
