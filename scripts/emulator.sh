@@ -1,14 +1,33 @@
 #!/usr/bin/env bash
-# Runs on the booted emulator in CI: the Appium suite, then how long the app takes to start.
+# Runs on the booted emulator in CI: the Appium and Detox suites, then how long the app takes to start.
 set -euo pipefail
 
 # Don't let a slow system app's "isn't responding" dialog cover the screen.
 adb shell settings put global hide_error_dialogs 1 || true
 
+mkdir -p e2e-results
+
+# The same journey twice: Appium drives the app from outside (black-box, UiAutomator2), and
+# Detox from inside the app's process (gray-box, waits for React Native to be idle).
+start=$(date +%s)
 npx wdio run wdio.conf.mjs
+appium_s=$(( $(date +%s) - start ))
+
+start=$(date +%s)
+npx detox test -c android.emu.release --headless --record-logs failing
+detox_s=$(( $(date +%s) - start ))
+
+{
+  echo "## The same journey, two tools (wall time including app install and launch)"
+  echo
+  echo "| Tool | Tests | Seconds |"
+  echo "|---|---:|---:|"
+  echo "| Appium + WebdriverIO | 5 | $appium_s |"
+  echo "| Detox | 5 | $detox_s |"
+  echo
+} | tee e2e-results/suites.md
 
 # Cold start, three times: force-stop, launch, and read Android's own measurement.
-mkdir -p e2e-results
 {
   echo "## Cold start (release build, CI emulator)"
   echo

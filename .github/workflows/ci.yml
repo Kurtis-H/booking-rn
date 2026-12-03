@@ -69,12 +69,12 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - name: Build the release APK (JavaScript bundled in, pointing at the host from the emulator)
+      - name: Build the release APK and Detox's test APK (JavaScript bundled in, pointing at the host from the emulator)
         env:
           EXPO_PUBLIC_API_URL: http://10.0.2.2:8000
         run: |
           npx expo prebuild --platform android --no-install
-          cd android && ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+          cd android && ./gradlew assembleRelease assembleAndroidTest -DtestBuildType=release --no-daemon -PreactNativeArchitectures=x86_64
           ls -l app/build/outputs/apk/release/
           echo "APK size: $(du -h app/build/outputs/apk/release/app-release.apk | cut -f1) (x86_64 only)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Enable KVM for the emulator
@@ -82,7 +82,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Appium tests on the emulator, then cold-start timing
+      - name: Appium and Detox on the emulator, then cold-start timing
         # Same emulator settings as booking-mobile, so the two apps are compared on equal terms.
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -94,9 +94,9 @@ jobs:
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: ./scripts/emulator.sh
-      - name: Startup times in the summary
+      - name: Suite and startup times in the summary
         if: success()
-        run: cat e2e-results/startup.md >> "$GITHUB_STEP_SUMMARY"
+        run: cat e2e-results/suites.md e2e-results/startup.md >> "$GITHUB_STEP_SUMMARY"
       - name: API log
         if: failure()
         run: tail -n 100 api.log
