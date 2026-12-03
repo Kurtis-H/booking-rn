@@ -69,14 +69,18 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - name: Build the release APK and Detox's test APK (JavaScript bundled in, pointing at the host from the emulator)
+      - name: Build the release APK (as shipped), then a build for Detox (JavaScript bundled in, pointing at the host from the emulator)
         env:
           EXPO_PUBLIC_API_URL: http://10.0.2.2:8000
         run: |
           npx expo prebuild --platform android --no-install
-          cd android && ./gradlew assembleRelease assembleAndroidTest -DtestBuildType=release --no-daemon -PreactNativeArchitectures=x86_64
-          ls -l app/build/outputs/apk/release/
-          echo "APK size: $(du -h app/build/outputs/apk/release/app-release.apk | cut -f1) (x86_64 only)" | tee -a "$GITHUB_STEP_SUMMARY"
+          cd android
+          # 1. The release build as users would get it, shrunk by R8: Appium, size and startup.
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+          mkdir -p ../dist && cp app/build/outputs/apk/release/app-release.apk ../dist/
+          echo "APK size: $(du -h ../dist/app-release.apk | cut -f1) (x86_64 only, as shipped)" | tee -a "$GITHUB_STEP_SUMMARY"
+          # 2. The same app plus Detox's test APK, without shrinking (see plugins/with-detox.js).
+          ./gradlew assembleRelease assembleAndroidTest -DtestBuildType=release --no-daemon -PreactNativeArchitectures=x86_64
       - name: Enable KVM for the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
