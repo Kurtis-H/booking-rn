@@ -78,7 +78,7 @@ jobs:
           # 1. The release build as users would get it, shrunk by R8: Appium, size and startup.
           ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
           mkdir -p ../dist && cp app/build/outputs/apk/release/app-release.apk ../dist/
-          echo "APK size: $(du -h ../dist/app-release.apk | cut -f1) (x86_64 only, as shipped)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "APK size: $(stat -c %s ../dist/app-release.apk) bytes (x86_64 only, as shipped)" | tee -a "$GITHUB_STEP_SUMMARY"
           # 2. The same app plus Detox's test APK, without shrinking (see plugins/with-detox.js).
           ./gradlew assembleRelease assembleAndroidTest -DtestBuildType=release --no-daemon -PreactNativeArchitectures=x86_64
       - name: Enable KVM for the emulator
