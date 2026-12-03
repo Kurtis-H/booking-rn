@@ -41,6 +41,9 @@ export function EventList({ onOpen, load = fetchEvents }: Props) {
       />
       <FlatList
         testID="events-list"
+        // With the search keyboard open, the first tap on an event would only close the
+        // keyboard. "handled" lets that tap open the event (found by the Detox suite).
+        keyboardShouldPersistTaps="handled"
         data={shown}
         keyExtractor={(event) => String(event.id)}
         ListEmptyComponent={<Text testID="no-matches">No events match "{query.trim()}".</Text>}

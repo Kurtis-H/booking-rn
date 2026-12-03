@@ -69,22 +69,26 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - name: Build the release APK (JavaScript bundled in, pointing at the host from the emulator)
+      - name: Build the release APK (as shipped), then a build for Detox (JavaScript bundled in, pointing at the host from the emulator)
         env:
           EXPO_PUBLIC_API_URL: http://10.0.2.2:8000
         run: |
           npx expo prebuild --platform android --no-install
-          cd android && ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
-          ls -l app/build/outputs/apk/release/
-          echo "APK size: $(du -h app/build/outputs/apk/release/app-release.apk | cut -f1) (x86_64 only)" | tee -a "$GITHUB_STEP_SUMMARY"
+          cd android
+          # 1. The release build as users would get it, shrunk by R8: Appium, size and startup.
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+          mkdir -p ../dist && cp app/build/outputs/apk/release/app-release.apk ../dist/
+          echo "APK size: $(stat -c %s ../dist/app-release.apk) bytes (x86_64 only, as shipped)" | tee -a "$GITHUB_STEP_SUMMARY"
+          # 2. The same app plus Detox's test APK, without shrinking (see plugins/with-detox.js).
+          ./gradlew assembleRelease assembleAndroidTest -DtestBuildType=release --no-daemon -PreactNativeArchitectures=x86_64
       - name: Enable KVM for the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Appium tests on the emulator, then cold-start timing
+      - name: Appium and Detox on the emulator, then cold-start timing
         # Same emulator settings as booking-mobile, so the two apps are compared on equal terms.
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
           target: google_apis
@@ -94,9 +98,9 @@ jobs:
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: ./scripts/emulator.sh
-      - name: Startup times in the summary
+      - name: Suite and startup times in the summary
         if: success()
-        run: cat e2e-results/startup.md >> "$GITHUB_STEP_SUMMARY"
+        run: cat e2e-results/suites.md e2e-results/startup.md >> "$GITHUB_STEP_SUMMARY"
       - name: API log
         if: failure()
         run: tail -n 100 api.log

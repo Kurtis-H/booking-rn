@@ -22,8 +22,10 @@
     "@wdio/spec-reporter": "^10.2.0",
     "appium": "^4.0.2",
     "appium-uiautomator2-driver": "^10.4.2",
+    "detox": "^20.51.4",
     "jest": "^30.5.2",
     "jest-expo": "~58.0.16",
+    "jest-junit": "^16.0.0",
     "test-renderer": "^1.3.2",
     "typescript": "~6.0.3",
     "webdriverio": "^10.2.0"
@@ -36,7 +38,8 @@
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "e2e": "wdio run wdio.conf.mjs",
-    "prove-bugs": "node scripts/prove-bugs.mjs"
+    "prove-bugs": "node scripts/prove-bugs.mjs",
+    "detox": "detox test -c android.emu.release --headless --record-logs failing"
   },
   "private": true,
   "jest": {
@@ -44,6 +47,7 @@
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/e2e/",
+      "/e2e-detox/",
       "__tests__/fixtures.ts"
     ]
   }
