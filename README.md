@@ -8,6 +8,7 @@ The booking app in React Native (Expo SDK 58, React Native 0.88, TypeScript), te
 |---|---|---|
 | Logic and components | Jest, React Native Testing Library | Prices, search, the seat limit and sold-out rules ([`rules.test.ts`](__tests__/rules.test.ts)), and both screens as a user drives them, including the loading-error state ([`screens.test.tsx`](__tests__/screens.test.tsx)) |
 | The real app on a device | Appium 4 (UiAutomator2), WebdriverIO | The release APK on an Android emulator in CI, against the real booking API from [api-performance-lab](https://github.com/Kurtis-H/api-performance-lab) ([`booking.e2e.mjs`](e2e/booking.e2e.mjs)) |
+| The same journey, from inside the app | Detox 20 | The same five steps on the same emulator: list, search, open an event, pick seats up to the limit, go back ([`booking.test.js`](e2e-detox/booking.test.js)) |
 
 The app lists events, searches them by name or venue, opens one, and lets a buyer pick up to four seats with a running total. Prices are kept in whole cents, so totals are exact.
 
@@ -26,25 +27,41 @@ Each bug is switched on with `EXPO_PUBLIC_BUGS` ([`config.ts`](src/config.ts)). 
 
 All 17 Jest tests pass, and with each bug switched on, exactly its own tests fail (checked locally, then in CI).
 
+## Appium and Detox, side by side
+
+Both suites run the same journey on the same emulator in every CI run.
+
+| | Appium + WebdriverIO | Detox |
+|---|---|---|
+| How it drives the app | From outside, through Android's UI automation (black-box) | From inside the app's process (gray-box) |
+| Waiting | Explicit waits for elements | Waits on its own until React Native is idle |
+| Finds elements by | Accessibility labels, so a missing label fails the test | `testID` |
+| Build it tests | The release APK as shipped (R8-shrunk) | A release build without shrinking, plus Detox's test APK |
+| Setup | An npm driver; no change to the app | A config plugin, [`plugins/with-detox.js`](plugins/with-detox.js), adds Detox to the generated native project |
+| Time for the 5 steps in CI, including install and launch | 38 s | 25 s |
+
+**Detox found a real bug Appium missed.** After searching, the keyboard stayed open, and the first tap on an event only closed it, because that's React Native's default for lists. Appium's clear-text step closes the keyboard as a side effect, so its tests never saw it. Detox taps the way a person does. The list now sets `keyboardShouldPersistTaps="handled"`, so one tap opens the event.
+
+Two setup lessons, both in [`plugins/with-detox.js`](plugins/with-detox.js):
+- The community Detox plugin for Expo only supports SDK 53, so this repo has its own small one.
+- Expo SDK 58 shrinks release builds with R8, which stripped classes Detox's test runner takes from the app (`androidx.tracing`, then Kotlin coroutines). Builds made for Detox skip shrinking; the shipped build is still shrunk, and that's the one Appium tests and CI measures.
+
 ## Compared with the Flutter app
 
-[booking-mobile](https://github.com/Kurtis-H/booking-mobile) is the same product in Flutter. Both run on the same CI emulator (API 34, 4 cores, 4 GB) against the same API.
+[booking-mobile](https://github.com/Kurtis-H/booking-mobile) is the same product in Flutter. Both apps are measured the same way in CI:
+- the same build: a release APK for x86_64 only;
+- the same emulator: API 34, google_apis, 4 cores, 4 GB, the same pinned emulator action;
+- the same measurement: 10 cold starts, each one a force-stop and then Android's own `TotalTime` from `am start -W`, after the app has launched once.
 
 | | Flutter ([booking-mobile](https://github.com/Kurtis-H/booking-mobile)) | React Native (this repo) |
 |---|---|---|
+| Release APK, x86_64 | 19,397,060 bytes (18.5 MiB) | 21,356,544 bytes (20.4 MiB) |
+| Cold start, median of 10 | 874 ms (726 to 1,467) | 649 ms (379 to 1,040) |
 | Logic and widget tests | `flutter test`: unit, widget, golden and accessibility tests | Jest, React Native Testing Library |
-| On-device tests | `integration_test` and Maestro flows | Appium (UiAutomator2) with WebdriverIO |
-| Native project | Checked in | Generated in CI by `expo prebuild` (continuous native generation) |
+| On-device tests | `integration_test` and Maestro flows | Appium with WebdriverIO, and Detox |
+| Native project | Checked in | Generated in CI by `expo prebuild` |
 
-This repo's CI measures the release APK's size and its cold-start time on the emulator (Android's own `am start -W`), and reports both in the run summary. From the first passing run:
-
-| Measure | React Native release build |
-|---|---|
-| APK size | 21 MB (x86_64 only) |
-| Cold start, 3 launches | 691 ms, 659 ms, 589 ms |
-| Appium suite | 5 of 5 tests pass, in 10.9 s |
-
-The Flutter side of the comparison needs the same measurements from booking-mobile's CI, which doesn't record them yet.
+The Flutter APK is about 10% smaller. In this run, the React Native app started faster at the median, but each app's range covers the other's median: on a shared CI emulator, one run of 10 launches each points to "about the same, under a second" more than to a winner. Every CI run measures both again (in each repo's run summary), so a change in either shows up.
 
 ## Run it
 
@@ -57,4 +74,7 @@ npm run prove-bugs              # every planted bug, caught by its own tests
 npx expo prebuild --platform android
 EXPO_PUBLIC_API_URL=http://10.0.2.2:8000 ./android/gradlew -p android assembleRelease
 npm run e2e                     # Appium + WebdriverIO
+# Detox needs the build made for it:
+./android/gradlew -p android assembleRelease assembleAndroidTest -DtestBuildType=release
+npm run detox
 ```
