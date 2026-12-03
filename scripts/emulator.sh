@@ -13,8 +13,19 @@ start=$(date +%s)
 npx wdio run wdio.conf.mjs
 appium_s=$(( $(date +%s) - start ))
 
+# Appium's UiAutomator2 server keeps running after its suite, holding the device's UI
+# automation connection; stop it so Detox's own instrumentation can start.
+for pkg in io.appium.uiautomator2.server.test io.appium.uiautomator2.server io.appium.settings; do
+  adb shell am force-stop "$pkg" || true
+done
+adb logcat -c || true
+
 start=$(date +%s)
-npx detox test -c android.emu.release --headless --record-logs failing
+if ! npx detox test -c android.emu.release --headless --record-logs failing; then
+  echo "--- Device log: crashes, the test runner and Detox"
+  adb logcat -d | grep -E 'AndroidRuntime|TestRunner|Instrumentation|Detox|FATAL' | tail -n 80 || true
+  exit 1
+fi
 detox_s=$(( $(date +%s) - start ))
 
 {
