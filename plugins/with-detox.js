@@ -33,6 +33,17 @@ const withDetoxApp = (config) =>
         "\n        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'",
       'android/app/build.gradle',
     );
+    // Release builds are shrunk by R8. For Detox builds only, keep what its instrumentation
+    // reaches into: Detox's own rules, plus androidx.tracing (plugins/detox-keep.pro).
+    gradle = insertOnce(
+      gradle,
+      'proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"',
+      "\n            if (System.getProperty('testBuildType') == 'release') {" +
+        '\n                proguardFile "${rootProject.projectDir}/../node_modules/detox/android/detox/proguard-rules-app.pro"' +
+        '\n                proguardFile "${rootProject.projectDir}/../plugins/detox-keep.pro"' +
+        '\n            }',
+      'android/app/build.gradle',
+    );
     gradle = insertOnce(
       gradle,
       '\ndependencies {',
