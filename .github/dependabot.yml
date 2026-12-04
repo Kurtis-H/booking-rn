@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      # Expo pins the React Native, React and expo-* majors per SDK; those move
+      # together in a deliberate SDK upgrade, not one package at a time.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    # init and analyze must be the same version: one PR for both.
+    groups:
+      codeql:
+        patterns: ["github/codeql-action*"]
