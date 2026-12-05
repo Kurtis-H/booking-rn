@@ -10,6 +10,9 @@
     "react-native": "0.88.1"
   },
   "devDependencies": {
+    "@babel/plugin-transform-modules-commonjs": "7.29.17",
+    "@babel/preset-typescript": "7.29.17",
+    "@pact-foundation/pact": "17.1.4",
     "@react-native/jest-preset": "^0.88.1",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
@@ -39,6 +42,7 @@
     "typecheck": "tsc --noEmit",
     "e2e": "wdio run wdio.conf.mjs",
     "prove-bugs": "node scripts/prove-bugs.mjs",
+    "pact": "jest -c pact/jest.config.js",
     "detox": "detox test -c android.emu.release --headless --record-logs failing"
   },
   "private": true,
@@ -48,7 +52,8 @@
       "/node_modules/",
       "/e2e/",
       "/e2e-detox/",
-      "__tests__/fixtures.ts"
+      "__tests__/fixtures.ts",
+      "/pact/"
     ]
   }
 }

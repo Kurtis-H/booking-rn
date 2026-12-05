@@ -8,6 +8,7 @@ const EXPECTED = {
   'seat-limit': ['picking seats allows at most 4 seats', 'an event stops at four seats'],
   'search-case': ['search matches the name or the venue, ignoring case and surrounding spaces', 'the event list filters as you type'],
   'sold-out-bookable': ['sold out a sold-out event cannot be booked', 'the event list marks a sold-out event, and it cannot be opened'],
+  'timecode-rounds': ['timecode shows minutes, seconds and milliseconds', 'timecode adds hours for a long game', "the film room shows a game's clips with exact timecodes and frame counts"],
 };
 
 let failures = 0;
