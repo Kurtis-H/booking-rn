@@ -27,7 +27,17 @@ jobs:
       - run: npm run typecheck
       - run: npx jest --ci
       - name: Every planted bug is caught by its own tests
+        shell: bash
         run: node scripts/prove-bugs.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Pact - the film room contract, from the app's real API client
+        # From scratch, because pact-js merges into an existing file and a removed interaction would linger.
+        run: rm -rf pacts && npm run pact
+      - name: The committed contract is the one the tests produce
+        run: git diff --exit-code -- pacts/
+      - name: film-room-dotnet verifies this same contract
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/Kurtis-H/film-room-dotnet/main/pacts/booking-rn-film-room-dotnet.json -o provider-copy.json
+          diff -u provider-copy.json pacts/booking-rn-film-room-dotnet.json
 
   android:
     name: Appium (WebdriverIO) on an Android emulator, against the real booking API

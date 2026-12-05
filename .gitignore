@@ -42,3 +42,4 @@ yarn-error.*
 
 # Appium results
 e2e-results/
+provider-copy.json
