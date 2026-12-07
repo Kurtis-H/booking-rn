@@ -29,7 +29,9 @@ describe('the film room', () => {
     const { connectTo } = await signIn(fakeClient());
     expect(connectTo).toHaveBeenCalledWith('athlete-key');
     expect(await screen.findByText('Athlete')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Eagles, 2026-11-21' })).toBeOnTheScreen();
+    // The games come in their own request, after the athlete: wait for them
+    // (getByRole here failed about 1 run in 9 under load).
+    expect(await screen.findByRole('button', { name: 'Eagles, 2026-11-21' })).toBeOnTheScreen();
   });
 
   it('shows the API\'s reason when the key is refused', async () => {

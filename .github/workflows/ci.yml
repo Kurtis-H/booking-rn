@@ -25,7 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - run: npx jest --ci
+      - name: Unit tests, with a coverage floor (package.json jest.coverageThreshold)
+        run: npx jest --ci --coverage
       - name: Every planted bug is caught by its own tests
         shell: bash
         run: node scripts/prove-bugs.mjs | tee -a "$GITHUB_STEP_SUMMARY"
