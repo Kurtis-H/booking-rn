@@ -55,5 +55,8 @@
       "__tests__/fixtures.ts",
       "/pact/"
     ]
+  },
+  "overrides": {
+    "ws@>=8.0.0 <8.23.0": "^8.23.0"
   }
 }
