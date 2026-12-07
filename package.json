@@ -54,6 +54,22 @@
       "/e2e-detox/",
       "__tests__/fixtures.ts",
       "/pact/"
-    ]
+    ],
+    "collectCoverageFrom": [
+      "App.tsx",
+      "src/**/*.{ts,tsx}",
+      "!**/*.d.ts"
+    ],
+    "coverageReporters": [
+      "text-summary"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "lines": 70,
+        "statements": 71,
+        "functions": 66,
+        "branches": 63
+      }
+    }
   }
 }
