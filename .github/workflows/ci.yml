@@ -26,7 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - name: Unit tests, with a coverage floor (package.json jest.coverageThreshold)
-        run: npx jest --ci --coverage --json --outputFile=reports/jest.json
+        run: mkdir -p reports && npx jest --ci --coverage --json --outputFile=reports/jest.json
       - name: Report results to the quality dashboard
         # Before the planted-bug runs below: they rerun the tests against broken builds
         # and replace the reports, so only these are the real run's.
