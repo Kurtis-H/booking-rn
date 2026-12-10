@@ -26,7 +26,15 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - name: Unit tests, with a coverage floor (package.json jest.coverageThreshold)
-        run: npx jest --ci --coverage
+        run: mkdir -p reports && npx jest --ci --coverage --json --outputFile=reports/jest.json
+      - name: Report results to the quality dashboard
+        # Before the planted-bug runs below: they rerun the tests against broken builds
+        # and replace the reports, so only these are the real run's.
+        if: always()
+        uses: Kurtis-H/quality-dashboard/report@6a1ab0046ad94806e493b26bade083f79aee2797 # main
+        with:
+          results: |
+            jest Unit tests (Jest, React Native Testing Library): reports/jest.json
       - name: Every planted bug is caught by its own tests
         shell: bash
         run: node scripts/prove-bugs.mjs | tee -a "$GITHUB_STEP_SUMMARY"
