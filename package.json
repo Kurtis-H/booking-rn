@@ -24,7 +24,7 @@
     "@wdio/mocha-framework": "^10.2.0",
     "@wdio/spec-reporter": "^10.2.0",
     "appium": "^4.0.2",
-    "appium-uiautomator2-driver": "^10.4.2",
+    "appium-uiautomator2-driver": "^10.7.0",
     "detox": "^20.51.4",
     "jest": "^30.5.2",
     "jest-expo": "~58.0.16",
