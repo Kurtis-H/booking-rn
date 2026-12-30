@@ -1,0 +1,9 @@
+{
+  "expires": "2027-02-01",
+  "advisories": {
+    "GHSA-6746-99mh-37fc": "axios inside appium and appium-uiautomator2-driver, which pin or bundle it",
+    "GHSA-42h4-gpjh-8xhf": "domutils through cheerio (webdriverio); the fixed 4.x breaks cheerio 1.2.0",
+    "GHSA-67qx-9g9r-35qr": "domutils through cheerio (webdriverio); the fixed 4.x breaks cheerio 1.2.0",
+    "GHSA-wp8c-jm64-5g84": "parse5 7 has no patch; used by cheerio and jsdom in test tooling"
+  }
+}
